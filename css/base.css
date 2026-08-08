@@ -1,0 +1,28 @@
+/* ============================================
+   Base — 基础样式（reset / 全局）
+   ============================================ */
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  font-family:var(--sans);
+  background:var(--bg);
+  color:var(--txt);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+
+/* 顶部分隔微光 */
+body::before{
+  content:'';position:fixed;top:0;left:0;right:0;height:1px;z-index:99;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+}
+
+/* 页面容器 */
+.wrap{max-width:1200px;margin:0 auto;padding:40px 24px 80px}
+
+/* 页脚 */
+.footer{
+  margin-top:48px;padding-top:24px;border-top:1px solid var(--border);
+  color:var(--muted);font-size:12px;text-align:center;font-family:var(--mono);
+}

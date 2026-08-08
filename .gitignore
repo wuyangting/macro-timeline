@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+
+# 环境/密钥（本项目无需，但防御性添加）
+.env
+*.pem
+*.key
+
+# 本地服务器日志/临时文件
+*.log
+test-*.mjs
+extract-*.py
+
+# 编辑器
+.idea/
+.vscode/

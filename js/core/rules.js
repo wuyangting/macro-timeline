@@ -1,0 +1,46 @@
+/* ============================================
+   Rules — 交易规律卡片（结论先行 + 证据后置）
+   渲染规律卡片，点击整卡展开/收起证据事件
+   ============================================ */
+import { EVENTS, RULES } from '../data/events.js';
+
+export function renderRules() {
+  const box = document.getElementById('rulesBox');
+  if (!box) return;
+  // 事件序号 → 对象查找
+  const evByIdx = {};
+  EVENTS.forEach(r => { evByIdx[r[0]] = r; });
+  box.innerHTML = RULES.map((r, i) => `
+    <div class="rule" data-i="${i}">
+      <div class="rule-head">
+        <div class="rule-title">
+          <div class="rule-no">${r.no}</div>
+          <h4>${r.title}</h4>
+          <div class="rule-concl">${r.concl}</div>
+          <div class="rule-metrics">${r.metrics.map(m => `
+            <div class="rule-metric"><span class="rm-v ${m.c}">${m.v}</span><span class="rm-l">${m.l}</span></div>
+          `).join('')}</div>
+        </div>
+      </div>
+      <div class="rule-toggle"><span class="arrow">→</span> 查看证据事件（${r.ev.length}）</div>
+      <div class="rule-ev">${r.ev.map(id => {
+        const e = evByIdx[id]; if (!e) return '';
+        // 从涨跌原文提取数字判断红绿（如 "当天 -1.01%" → -1.01）
+        const raw = e[6] && e[6][0] ? e[6][0].t : '';
+        const m = raw.match(/(-?\d+(?:\.\d+)?)%/);
+        const chgNum = m ? parseFloat(m[1]) : null;
+        const chgCls = chgNum > 0 ? 'up' : (chgNum < 0 ? 'down' : 'flat');
+        return `<div class="rule-ev-item">
+          <span class="re-date">${e[1]}</span>
+          <span class="re-tag ${e[2]}">${e[3]}</span>
+          <span class="re-desc">${e[4].replace(/<[^>]*>/g, '')}</span>
+          ${raw ? `<span class="re-chg ${chgCls}">${raw}</span>` : ''}
+        </div>`;
+      }).join('')}</div>
+    </div>
+  `).join('');
+  // 点击整卡展开/收起
+  box.querySelectorAll('.rule').forEach(card => {
+    card.addEventListener('click', () => card.classList.toggle('open'));
+  });
+}

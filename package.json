@@ -1,0 +1,14 @@
+{
+  "name": "macro-timeline",
+  "version": "1.0.0",
+  "description": "2024-2026 美股宏观事件与纳指100(QQQ)全景对照 — 纯静态模块化前端项目",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "python3 -m http.server 8080",
+    "serve": "python3 -m http.server 8080",
+    "check": "node --check js/main.js"
+  },
+  "keywords": ["qqq", "nasdaq", "macro-events", "backtest", "finance", "canvas"],
+  "license": "MIT"
+}

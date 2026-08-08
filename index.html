@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2024–2026 美股宏观事件与纳指100(QQQ)全景对照</title>
+<meta name="description" content="652个交易日真实QQQ日线叠加98条宏观事件（FOMC/CPI/非农/GDP/财报），支持区间裁剪、模拟回测与回撤分析" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=Noto+Serif+SC:wght@400;500;600;700;900&family=IBM+Plex+Mono:wght@400;500;600;700&family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- CSS 分层加载：令牌 → 基础 → 布局 → 组件 → 图表 → 回测 → 响应式 -->
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/chart.css">
+<link rel="stylesheet" href="css/backtest.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">NASDAQ-100 · QQQ · MACRO REPLAY</div>
+    <h1>2024–2026 美股宏观事件与<span class="hl">纳指100</span>(QQQ)全景对照</h1>
+    <p><b>652 个交易日</b>真实 OHLC · <b>98 条宏观事件</b> · 拖动平移 · 滚轮缩放 · 点击事件按钮查看详情</p>
+    <div class="quote-strip" id="quoteStrip">
+      <div class="qs-item"><span class="qs-l">最新收盘</span><span class="qs-v" id="qsLast">—</span></div>
+      <div class="qs-item"><span class="qs-l">累计涨跌</span><span class="qs-v" id="qsChg">—</span></div>
+      <div class="qs-item"><span class="qs-l">52周高</span><span class="qs-v" id="qsHi">—</span></div>
+      <div class="qs-item"><span class="qs-l">52周低</span><span class="qs-v" id="qsLo">—</span></div>
+      <div class="qs-item"><span class="qs-l">数据日</span><span class="qs-v" id="qsDate">—</span></div>
+    </div>
+    <nav class="page-nav" id="pageNav">
+      <button class="page-tab active" data-page="chart">宏观走势</button>
+      <button class="page-tab" data-page="backtest">模拟回测</button>
+    </nav>
+  </header>
+
+  <!-- Page 1: 宏观走势 -->
+  <div class="page-view active" id="pageChart">
+
+  <!-- Chart -->
+  <div class="chart-box">
+    <div class="chart-header">
+      <h2>Invesco QQQ（追踪纳斯达克100）日线走势 2024-01 ~ 2026-08</h2>
+      <span class="range-chg" id="rangeChg">区间: —</span>
+      <div class="chart-controls">
+        <button class="btn" id="btnSel">区间裁剪</button>
+        <button class="btn" id="btnZoomIn">放大 +</button>
+        <button class="btn" id="btnZoomOut">缩小 −</button>
+        <button class="btn" id="btnReset">重置</button>
+        <button class="btn" id="btnLatest">跳转最新</button>
+      </div>
+    </div>
+    <div class="chart-canvas-wrap" id="canvasWrap">
+      <canvas id="chartCanvas"></canvas>
+      <div id="eventBar"></div>
+      <div id="tooltip"></div>
+    </div>
+    <div class="chart-hint">拖动平移 · 滚轮缩放 · 点击事件标注按钮弹出详情 · QQQ数据为真实历史OHLC（stockanalysis.com）</div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <button class="modal-close" id="modalClose">×</button>
+      <div class="modal-head">
+        <div class="ev-date" id="mDate"></div>
+        <div class="ev-title" id="mTitle"></div>
+      </div>
+      <div class="modal-body">
+        <div class="ev-data" id="mData"></div>
+        <div class="ev-logic" id="mLogic"></div>
+        <div class="ev-pct" id="mPct"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats" id="stats"></div>
+
+  <div class="legend">
+    <span><i style="background:#a855f7"></i>FOMC利率决议</span>
+    <span><i style="background:#ef4444"></i>CPI通胀数据</span>
+    <span><i style="background:#f59e0b"></i>非农NFP就业</span>
+    <span><i style="background:#10b981"></i>GDP</span>
+    <span><i style="background:#06b6d4"></i>财报季</span>
+    <span><i style="background:#d19a66"></i>特殊/修正事件</span>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters" id="filters">
+    <button class="btn active" data-f="all">全部</button>
+    <button class="btn" data-f="fomc">FOMC</button>
+    <button class="btn" data-f="cpi">CPI</button>
+    <button class="btn" data-f="nfp">非农</button>
+    <button class="btn" data-f="gdp">GDP</button>
+    <button class="btn" data-f="earn">财报季</button>
+    <button class="btn" data-f="special">特殊事件</button>
+    <input class="search" id="search" placeholder="搜索日期/关键词…" />
+  </div>
+  <div class="count" id="count"></div>
+
+  <!-- Table -->
+  <div class="table-scroll">
+    <table>
+      <thead><tr>
+        <th style="width:36px">#</th><th style="width:100px">日期</th><th style="width:80px">类型</th>
+        <th style="width:240px">核心数据 / 结论</th><th>NDX 走势与市场逻辑</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="section-title">关键修正与补充说明</div>
+  <div class="section-sub">数据限制 · 方法论 · 修正说明</div>
+  <div class="note">
+    <h3>数据黑洞：2025年秋美国政府停摆（43天）</h3>
+    <ul>
+      <li><b>2025年10月CPI</b>：BLS 历史首次取消发布</li>
+      <li><b>2025年10月非农</b>：未单独发布，合并进11月报告</li>
+      <li><b>2025年9月非农</b>：延至11月20日发布（延迟近7周）</li>
+      <li><b>2025年11月非农</b>：延至12月16日发布（在12月10日FOMC之后！）</li>
+      <li>→ 12月10日FOMC降息时美联储处于<b>"盲飞"状态</b></li>
+    </ul>
+  </div>
+  <div class="note" style="background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.25);color:#fca5a5">
+    <h3>BLS年度基准修正：91.1万就业岗位蒸发</h3>
+    <ul>
+      <li>2024年4月–2025年3月新增就业下修<b>91.1万</b>，2026年2月正式修正再下修86.2万</li>
+      <li><b>2025年8月非农</b>从初值+2.2万<b>下修至-0.4万（转负）</b></li>
+      <li>→ 交易非农初值必须预留"下修风险"对冲空间</li>
+    </ul>
+  </div>
+
+  <div class="note" style="background:rgba(168,85,247,.08);border-color:rgba(168,85,247,.25);color:#e9d5ff">
+    <h3>2026年7月：加息预期摇摆 + 十年最强鹰派分歧</h3>
+    <ul>
+      <li>7月14日<b>6月CPI同比3.5%</b>（环比-0.4%，6年来首次转负），7月加息概率从41%骤降至不足20%</li>
+      <li>7月29日FOMC以<b>9:3</b>维持3.50-3.75%，3票主张加息25bp（2016年9月来首次），沃什延续鹰派</li>
+      <li>7月30日<b>Q2 GDP初值1.5%</b>（前值2.1%）+ 6月PCE 3.7%——增长放缓+通胀降温组合</li>
+      <li>8月7日<b>7月非农-2.3万（转负）</b>，年内加息押注降至1.13次，市场期待8月CPI与9月FOMC</li>
+    </ul>
+  </div>
+
+  <div class="section-title">六大交易规律复盘</div>
+  <div class="section-sub">结论先行 · 证据后置 · 点击卡片展开事件</div>
+  <div class="rules" id="rulesBox"></div>
+
+  </div><!-- /pageChart -->
+
+  <!-- Page 2: 模拟回测 -->
+  <div class="page-view" id="pageBacktest">
+    <div class="section-title">模拟回测（一次性买入 QQQ）</div>
+    <div class="section-sub">基于真实历史数据 · 复利计算 · 通胀调整</div>
+    <div class="backtest-box">
+      <div class="bt-tabs" id="btTabs">
+        <button class="bt-tab active" data-tab="trend">总趋势</button>
+        <button class="bt-tab" data-tab="dd">回撤分析</button>
+      </div>
+      <div class="bt-form">
+        <label>投入金额 <input type="number" id="btAmount" value="10000" min="1" step="100" /></label>
+        <label>买入日期 <input type="date" id="btStart" /></label>
+        <label>卖出日期 <input type="date" id="btEnd" /></label>
+        <button class="btn active" id="btRun">开始回测</button>
+      </div>
+      <div class="bt-progress" id="btProgress"><div class="bt-progress-track"><div class="bt-progress-bar" id="btProgressBar"></div></div><span id="btProgressText">0%</span></div>
+      <!-- Tab 1: 总趋势（指标卡 + 干净资金曲线） -->
+      <div class="bt-pane active" id="btPaneTrend">
+        <div class="bt-results" id="btResults"></div>
+        <div class="bt-chart-box">
+          <canvas id="btCanvas"></canvas>
+        </div>
+        <div class="doc-note" id="btPathNote"></div>
+      </div>
+      <!-- Tab 2: 回撤分析（色块资金曲线 + 回撤/修复统计） -->
+      <div class="bt-pane" id="btPaneDD">
+        <div class="bt-chart-box">
+          <canvas id="btCanvasDD"></canvas>
+        </div>
+        <div class="bt-results" id="btDDResults"></div>
+      </div>
+    </div>
+  </div><!-- /pageBacktest -->
+
+  <div class="footer">数据截至 2026-08-07 · 来源：BLS/BEA/美联储/CNBC/新华社/东方财富等 · QQQ走势为真实历史OHLC数据（stockanalysis.com） · 仅供复盘研究</div>
+</div>
+
+<!-- 模块化入口：ES Modules，无构建工具（需通过 HTTP 服务器访问，不能直接 file:// 双击打开） -->
+<script type="module" src="js/main.js"></script>
+<script>
+/* 兼容提示：file:// 协议下浏览器会禁止 ES Module 跨文件加载（CORS），
+   导致页面空白无数据。检测到该情况时给用户一个友好的启动指引。 */
+(function () {
+  if (window.location.protocol === 'file:') {
+    document.addEventListener('DOMContentLoaded', function () {
+      var wrap = document.querySelector('.wrap');
+      if (!wrap) return;
+      var tip = document.createElement('div');
+      tip.style.cssText = 'position:fixed;inset:0;z-index:9999;background:var(--bg,#171512);display:flex;align-items:center;justify-content:center;padding:24px';
+      tip.innerHTML =
+        '<div style="max-width:520px;background:var(--card,#24211c);border:1px solid var(--border,#332f29);border-radius:8px;padding:32px;font-family:var(--sans,serif);color:var(--txt,#f0ebe3);line-height:1.8">' +
+        '<div style="font-family:var(--serif,serif);font-size:22px;font-weight:600;margin-bottom:12px">无法直接打开此页面</div>' +
+        '<div style="font-size:14px;color:var(--muted,#9a9288);margin-bottom:16px">' +
+        '本项目采用 ES Modules 架构，浏览器禁止在 <b style="color:#e05d5d">file://</b> 协议下加载模块（安全策略），' +
+        '因此直接双击打开会没有数据。请通过本地服务器访问：</div>' +
+        '<div style="background:var(--bg,#171512);border:1px solid var(--border,#332f29);border-radius:4px;padding:14px;font-family:var(--mono,monospace);font-size:13px;color:var(--accent2,#e8cf6f);margin-bottom:8px">cd macro-timeline && python3 -m http.server 8080</div>' +
+        '<div style="font-size:13px;color:var(--muted,#9a9288)">然后浏览器访问 <b style="color:var(--accent2,#e8cf6f)">http://localhost:8080/</b> 即可。</div>' +
+        '</div>';
+      document.body.appendChild(tip);
+    });
+  }
+})();
+</script>
+</body>
+</html>

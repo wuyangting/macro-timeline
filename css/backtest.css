@@ -1,0 +1,98 @@
+/* ============================================
+   Backtest — 模拟回测区域
+   ============================================ */
+.backtest-box{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:24px;margin:8px 0 24px;
+}
+
+/* Tab 切换 */
+.bt-tabs{
+  display:inline-flex;gap:4px;margin-bottom:18px;padding:3px;
+  background:var(--bg2);border:1px solid var(--border);border-radius:4px;
+}
+.bt-tab{
+  padding:8px 20px;border-radius:8px;border:none;background:transparent;
+  color:var(--muted);font-size:13px;cursor:pointer;
+  transition:all .2s cubic-bezier(.25,.8,.35,1);font-family:var(--sans);font-weight:500;
+}
+.bt-tab:hover{color:var(--txt);background:rgba(255,255,255,.04)}
+.bt-tab.active{
+  background:var(--accent);color:var(--text-inverse);font-weight:600;
+  box-shadow:0 2px 6px rgba(201,168,76,.25);
+}
+.bt-pane{display:none}
+.bt-pane.active{display:block}
+
+/* 表单 */
+.bt-form{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.bt-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.bt-form input{
+  padding:7px 10px;border-radius:4px;border:1px solid var(--border);
+  background:var(--bg2);color:var(--txt);font-size:13px;
+}
+.bt-form input:focus{outline:none;border-color:var(--accent)}
+
+/* 进度条 */
+.bt-progress{display:none;margin-top:14px;align-items:center;gap:10px}
+.bt-progress.show{display:flex}
+.bt-progress .bt-progress-track{
+  flex:1;height:4px;background:var(--bg2);border-radius:2px;
+  overflow:hidden;border:1px solid var(--border);
+}
+.bt-progress .bt-progress-bar{
+  height:100%;width:0%;background:var(--accent);border-radius:2px;transition:width .08s linear;
+}
+.bt-progress span{font-size:12px;color:var(--muted);white-space:nowrap;width:44px;text-align:right}
+
+/* 结果指标卡 */
+.bt-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:18px 0 4px}
+.bt-stat{background:transparent;border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;transition:border-color .15s}
+.bt-stat:hover{border-color:var(--accent)}
+.bt-stat .n{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;font-family:var(--mono);color:var(--txt)}
+.bt-stat .n.up{color:var(--up)} .bt-stat .n.down{color:var(--down)}
+.bt-stat .l{
+  font-size:10px;color:var(--muted);margin-top:6px;
+  letter-spacing:.12em;text-transform:uppercase;font-family:var(--mono);
+}
+
+/* 图表 */
+.bt-chart-box{position:relative;width:100%;height:220px;margin-top:10px}
+#btCanvas,#btCanvasDD{
+  display:block;width:100%;height:220px;border-radius:4px;
+  background:var(--bg2);border:1px solid var(--border);
+}
+
+/* 回撤统计表 */
+.bt-dd-table{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+.bt-dd-item{
+  background:transparent;border:1px solid var(--border);border-radius:4px;
+  padding:10px 12px;display:flex;justify-content:space-between;align-items:center;
+}
+.bt-dd-item .lv{font-size:12px;color:var(--muted)}
+.bt-dd-item .lv b{color:var(--down)}
+.bt-dd-item .cnt{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--txt);font-family:var(--mono)}
+.bt-dd-item .cnt small{font-size:11px;color:var(--muted);font-weight:400;margin-left:2px}
+.bt-dd-hint{font-size:11px;color:var(--muted);margin-top:8px}
+
+/* 回撤→修复关联视图 */
+.bt-chain{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.bt-chain-row{display:grid;grid-template-columns:minmax(110px,auto) 30px 1fr;gap:8px;align-items:stretch}
+.bt-chain-lv{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  background:linear-gradient(180deg,var(--card2),var(--bg2));border:1px solid var(--border);
+  border-radius:10px;padding:10px 12px;text-align:center;
+}
+.bt-chain-lv .lv-big{font-family:var(--mono);font-weight:700;font-size:18px;color:var(--down)}
+.bt-chain-lv .lv-sub{font-size:10px;color:var(--muted);margin-top:2px}
+.bt-chain-arrow{display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--accent)}
+.bt-chain-detail{display:flex;flex-direction:column;gap:6px}
+.bt-chain-ev{
+  background:var(--bg2);border:1px solid var(--border);border-radius:4px;
+  padding:8px 12px;display:flex;justify-content:space-between;align-items:center;
+  gap:8px;flex-wrap:wrap;
+}
+.bt-chain-ev .ev-date{font-family:var(--mono);font-size:12px;color:var(--txt);white-space:nowrap}
+.bt-chain-ev .ev-dd{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--down);white-space:nowrap}
+.bt-chain-ev .ev-fix{font-size:11px;color:var(--muted)}
+.bt-chain-ev .ev-fix b{color:var(--up);font-family:var(--mono)}

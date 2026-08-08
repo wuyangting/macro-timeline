@@ -1,0 +1,27 @@
+/* ============================================
+   Responsive & Motion — 响应式 + 页面加载动效
+   ============================================ */
+
+/* ---- 响应式 ---- */
+@media(max-width:720px){
+  .bt-chain-row{grid-template-columns:1fr}
+  .bt-chain-arrow{transform:rotate(90deg)}
+}
+
+@media(max-width:640px){
+  header.hero h1{font-size:20px}
+  .wrap{padding:20px 12px}
+  .chart-canvas-wrap,#chartCanvas{height:300px}
+  .quote-strip{grid-template-columns:repeat(2,1fr)}
+}
+
+/* ---- 页面加载编排动效（只编排头部+图表+数据带，克制） ---- */
+@keyframes riseIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+header.hero{animation:riseIn .5s cubic-bezier(.22,.61,.36,1) both}
+.quote-strip{animation:riseIn .5s cubic-bezier(.22,.61,.36,1) .08s both}
+.chart-box{animation:riseIn .5s cubic-bezier(.22,.61,.36,1) .16s both}
+
+/* 无障碍：尊重系统"减少动效"偏好 */
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+}

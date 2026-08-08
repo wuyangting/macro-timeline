@@ -1,0 +1,70 @@
+/* ============================================
+   Layout — 布局（头部 / 数据带 / 页面导航 / 章节标题）
+   ============================================ */
+
+/* ---- Hero 头部 ---- */
+header.hero{margin-bottom:14px}
+header.hero .eyebrow{
+  font-family:var(--mono);font-size:10px;letter-spacing:.3em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:14px;
+}
+header.hero h1{
+  font-family:var(--serif);font-size:42px;font-weight:600;
+  letter-spacing:-.02em;line-height:1.15;color:var(--txt);
+}
+header.hero h1 .hl{color:var(--accent);font-style:italic}
+header.hero p{
+  color:var(--muted);margin-top:14px;font-size:14px;max-width:640px;line-height:1.7;
+}
+header.hero p b{color:#d4cfc5;font-weight:500}
+
+/* ---- 行情数据带 ---- */
+.quote-strip{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:16px;margin:28px 0 8px;
+}
+.qs-item{
+  background:transparent;border:1px solid var(--border);border-radius:var(--radius);
+  padding:18px 20px;position:relative;overflow:hidden;
+}
+.qs-item::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent);opacity:.7;
+}
+.qs-l{
+  display:block;font-size:10px;color:var(--muted);letter-spacing:.15em;
+  text-transform:uppercase;font-family:var(--mono);margin-bottom:8px;
+}
+.qs-v{
+  display:block;font-family:var(--mono);font-size:24px;font-weight:700;
+  font-variant-numeric:tabular-nums;margin-top:2px;color:var(--txt);
+}
+.qs-v.up{color:var(--up)} .qs-v.down{color:var(--down)}
+
+/* ---- 页面导航 ---- */
+.page-nav{
+  display:flex;gap:8px;margin-top:20px;flex-wrap:wrap;padding:4px;
+  background:var(--bg2);border:1px solid var(--border);border-radius:4px;width:fit-content;
+}
+.page-tab{
+  padding:9px 24px;border-radius:8px;border:1px solid transparent;background:transparent;
+  color:var(--muted);font-size:13px;cursor:pointer;
+  transition:all .2s cubic-bezier(.25,.8,.35,1);font-family:var(--sans);font-weight:500;
+}
+.page-tab:hover{color:var(--txt);border-color:var(--border);transform:translateY(-1px)}
+.page-tab.active{
+  background:var(--accent);color:var(--text-inverse);border-color:var(--accent);
+  font-weight:600;box-shadow:0 2px 6px rgba(201,168,76,.25);
+}
+.page-view{display:none}
+.page-view.active{display:block}
+
+/* ---- 章节标题 ---- */
+.section-title{
+  font-family:var(--serif);font-size:22px;font-weight:600;margin:40px 0 16px;
+  padding-left:16px;border-left:2px solid var(--accent);
+  letter-spacing:.02em;color:var(--txt);
+}
+.section-sub{
+  font-size:11px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;
+  font-family:var(--mono);margin-top:4px;margin-bottom:14px;
+}
