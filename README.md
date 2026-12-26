@@ -26,6 +26,7 @@ macro-timeline/
 ├── index.html              # 入口 HTML（CSS/JS 全部外链，均为相对路径）
 ├── package.json            # type=module（让 Node 也能解析 .js 为 ES Module）
 ├── README.md
+├── AGENTS.md               # 给任何 AI 代理 / 协作者的入口：按任务读什么、红线、常用命令
 ├── LICENSE
 │
 ├── docs-v2/                # ★ 现行文档（七件套，对任何 AI 模型 / 工具友好）
@@ -35,7 +36,8 @@ macro-timeline/
 │   ├── 03-HISTORY.md       #   演进四阶段、版本总表、踩坑总库
 │   ├── 04-DATA-UPDATE.md   #   数据更新 SOP（"更新下最新数据"照做即可）
 │   ├── 05-ROADMAP.md       #   功能路线
-│   └── 06-APPENDIX-PROMPT-V1.md # v1 生成提示词（历史档案）
+│   ├── 06-APPENDIX-PROMPT-V1.md # v1 生成提示词（历史档案）
+│   └── CHANGELOG-move-labels.md # 审计记录：涨跌标签重算逐条新旧对照
 │
 ├── docs/                   # 旧版文档（已冻结；内容已收编进 docs-v2，待清理）
 │   ├── PROJECT_OVERVIEW.md #   项目总览（跨模型交接文档，快速上手）
