@@ -29,7 +29,7 @@
 
 ```js
 export const QQQ_DATA = [["2024-01-02",405.84,406.09,400.24,402.59], ...];
-// [日期, 开, 高, 低, 收]，共 667 条
+// [日期, 开, 高, 低, 收]，默认时代共 730 条；历史时代在 era-2020.js（QQQ_DATA_2020，525 条）
 ```
 
 - **严格按日期递增**；缺失日 = 美股法定节假日，正常，**不要补假数据**
@@ -49,7 +49,7 @@ export const QQQ_DATA = [["2024-01-02",405.84,406.09,400.24,402.59], ...];
 | 日期 | 精确日期或模糊格式（`"2026-08中旬"`、`"2026-10"`），见 §4 geometry.dateToIdx |
 | 类型 | 6 种：`nfp` / `cpi` / `fomc` / `gdp` / `earn` / `special`（决定按钮/标签颜色类名） |
 | 标题/核心数据 | 支持 `<b>` 加粗（innerHTML 渲染）；modal 里逻辑字段是 textContent，天然防注入 |
-| 涨跌数组 | `c` 取 `up`/`down`/`flat`；**数字必须从 QQQ 数据实算**（当日% = 收盘/前日收盘 − 1），禁止估算；无单日对应的汇总事件（财报季）给 `[]` |
+| 涨跌数组 | `c` 取 `up`/`down`/`flat`；标签对象键名不加引号：`{c:"up",t:"当天 +0.73%"}`；**数字必须从 QQQ 数据实算**，禁止估算——口径：`当天` = 收盘/前日收盘 − 1，`后N天` = 事件日之后第 N 个交易日的当日涨跌（非累计）；统一由 `scripts/fix_moves.py` 写入、`validate_data.py` 校验；无单日对应的汇总事件（财报季）给 `[]` |
 
 **文件结构陷阱**：EVENTS 数组结尾是 `}]]];`（三层括号 = 涨跌数组 + 事件 + 数组），**其后紧跟 `export const RULES`**。往数组末尾插事件时一旦切片不当就会把 RULES 整块删掉（v3.2 更新时真实发生过，靠 git 恢复）。稳妥做法见 [04-DATA-UPDATE.md §3.3](04-DATA-UPDATE.md)。
 
@@ -210,10 +210,10 @@ Esc → 等价"清除并退出"
 
 ## 10. 性能与扩展注记
 
-- **重绘模型**：每次 mousemove（悬停）都全量 `draw()`。当前 667 点 × 简单图形没有性能问题；如果未来加均线/成交量等更多图层、或数据量翻倍，先考虑：悬停时只重绘十字线图层（离屏 canvas 分层），而不是优化单次 draw。
-- **markers 是 innerHTML 重建**（`eventBar.innerHTML = ''` 后逐个 append），非位置更新。105 个事件规模没问题；若实现"事件 hover 预览"等新功能，注意别在每个 marker 上挂重逻辑。
+- **重绘模型**：每次 mousemove（悬停）都全量 `draw()`，但只画可视窗口。当前 730 点 × 简单图形没有性能问题（2026-11 实测：1255 根全区间约 4ms/帧，7752 根约 15ms）；如果未来加均线/成交量等更多图层，先考虑：悬停时只重绘十字线图层（离屏 canvas 分层），而不是优化单次 draw。
+- **markers 是 innerHTML 重建**（`eventBar.innerHTML = ''` 后逐个 append），非位置更新。150 个事件规模没问题；若实现"事件 hover 预览"等新功能，注意别在每个 marker 上挂重逻辑。
 - **新增图表功能**（均线/成交量）的落点：数据加工放 store.js 派生区或独立模块，绘制放 chart.js `draw()`，不要在 interaction 里画。
 - **tooltip 事件标签**（2026-11-28）：store.js 维护 `eventsByDate`（日期→事件下标 Map，setEra 重建）；chart.js `showHoverTooltip` 在日期下方渲染当日事件彩色标签（`.tip-ev`，`pointer-events:auto` 单独可点），点击调 `showModal(下标)`；interaction.js 监听 canvas click（非拖动/非选区）打开当日首个事件。事件标签颜色按类型：fomc 紫/cpi 红/nfp 黄/gdp 绿/earn 青/special 淡紫。
 - **金色十字线**（2026-11-28）：`draw()` 绘制十字线时查 `eventsByDate`——有事件的 K 线，竖虚线+收盘价横虚线用金色 `rgba(232,207,111,.85)`（1.5px），无事件保持灰 `rgba(180,170,155,.3)`（1px）；interaction.js 悬停事件 K 线时 `canvas.style.cursor='pointer'`，离开/普通 K 线恢复 `crosshair`。组合语义：金色虚线+pointer+tooltip 事件标签 = 这根 K 线可点击弹事件。
-- **版本参数纪律**：所有 import 与 index.html 资源引用带 `?v=版本号`，改代码必须统一 bump（否则浏览器混版本缓存会导致模块图崩溃/功能失效——已两次踩坑）。
+- **版本参数纪律**：所有 import 与 index.html 资源引用带 `?v=版本号`（统一由 `scripts/bump_version.py` 升级，`validate_data.py` 校验全局一致）。凡改了会被浏览器加载的文件（index.html、css/、js/，含数据文件）提交前都要升——否则浏览器沿用旧缓存，混版本缓存会导致模块图崩溃/功能失效（已两次踩坑）。
 - **数据增长**：qqq-data.js 是单行大数组，git diff 可读性差是已知代价（换来 python 脚本简单追加）；若未来引入周线聚合，建议新开导出常量而非改 QQQ_DATA 语义。

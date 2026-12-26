@@ -2,7 +2,7 @@
    Backtest — 模拟回测引擎 + 回撤分析
    逐日复利计算 / 指标统计 / 回撤级别 / 修复强度 / 资金曲线绘制
    ============================================ */
-import { dates, prices, state } from './store.js?v=20261128d';
+import { dates, prices, state } from './store.js?v=20261226a';
 
 // 找到 >= dateStr 的第一个交易日（用于买入）
 function findStartIdx(dateStr) {

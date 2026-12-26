@@ -3,7 +3,7 @@
    索引 <-> 像素坐标、日期 -> 索引 的换算，
    不依赖任何绘制逻辑，供 chart / markers / interaction 复用。
    ============================================ */
-import { PAD, dates, state } from './store.js?v=20261128d';
+import { PAD, dates, state } from './store.js?v=20261226a';
 
 // 数据索引 -> X 像素
 export function idxToX(i) {

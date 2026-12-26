@@ -5,15 +5,15 @@
    - 核心模块：store / geometry / chart / markers / interaction / modal / table / backtest / rules
    纯静态，无构建工具；直接用浏览器打开或任意静态服务器即可运行。
    ============================================ */
-import { ERAS, DEFAULT_ERA, setEra, dates, state } from './core/store.js?v=20261128d';
-import { fillQuoteStrip, resize, draw } from './core/chart.js?v=20261128d';
-import { placeEventMarkers } from './core/markers.js?v=20261128d';
-import { renderStats, renderTable } from './core/table.js?v=20261128d';
-import { runBacktest, initBacktest, initPageNav, resetBacktestEra } from './core/backtest.js?v=20261128d';
-import { renderRules } from './core/rules.js?v=20261128d';
+import { ERAS, DEFAULT_ERA, setEra, dates, state } from './core/store.js?v=20261226a';
+import { fillQuoteStrip, resize, draw } from './core/chart.js?v=20261226a';
+import { placeEventMarkers } from './core/markers.js?v=20261226a';
+import { renderStats, renderTable } from './core/table.js?v=20261226a';
+import { runBacktest, initBacktest, initPageNav, resetBacktestEra } from './core/backtest.js?v=20261226a';
+import { renderRules } from './core/rules.js?v=20261226a';
 
 // interaction 模块为副作用导入（自动绑定 canvas 事件与工具栏按钮）
-import './core/interaction.js?v=20261128d';
+import './core/interaction.js?v=20261226a';
 
 // ---- 初始化 ----
 window.addEventListener('resize', resize);

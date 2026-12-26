@@ -2,7 +2,7 @@
    Modal — 事件详情弹窗
    展示事件日期、标题、核心数据、市场逻辑与当日/后续涨跌徽章。
    ============================================ */
-import { events } from './store.js?v=20261128d';
+import { events } from './store.js?v=20261226a';
 
 const overlay = document.getElementById('modalOverlay');
 

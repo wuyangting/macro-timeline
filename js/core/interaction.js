@@ -2,11 +2,11 @@
    Interaction — 图表交互层
    拖动平移、滚轮缩放、触摸支持、区间选区状态机、十字线、工具栏按钮
    ============================================ */
-import { canvas, tooltip, PAD, dates, totalLen, state, eventsByDate } from './store.js?v=20261128d';
-import { xToIdx } from './geometry.js?v=20261128d';
-import { draw, showHoverTooltip } from './chart.js?v=20261128d';
-import { placeEventMarkers } from './markers.js?v=20261128d';
-import { closeModal, showModal } from './modal.js?v=20261128d';
+import { canvas, tooltip, PAD, dates, totalLen, state, eventsByDate } from './store.js?v=20261226a';
+import { xToIdx } from './geometry.js?v=20261226a';
+import { draw, showHoverTooltip } from './chart.js?v=20261226a';
+import { placeEventMarkers } from './markers.js?v=20261226a';
+import { closeModal, showModal } from './modal.js?v=20261226a';
 
 // ===================== 区间选区状态机 =====================
 //   selMode=true  → 正在画选区（拖动时更新selB）

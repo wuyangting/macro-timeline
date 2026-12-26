@@ -7,9 +7,9 @@
    setEra() 重派生数据数组——import 的派生绑定是活的（ES Module 语义），
    所有模块自动拿到新时代的数据；重绘由调用方触发（main.js 的 applyEra）。
    ============================================ */
-import { QQQ_DATA } from '../data/qqq-data.js?v=20261128d';
-import { EVENTS } from '../data/events.js?v=20261128d';
-import { QQQ_DATA_2020, EVENTS_2020 } from '../data/era-2020.js?v=20261128d';
+import { QQQ_DATA } from '../data/qqq-data.js?v=20261226a';
+import { EVENTS } from '../data/events.js?v=20261226a';
+import { QQQ_DATA_2020, EVENTS_2020 } from '../data/era-2020.js?v=20261226a';
 
 // ---- DOM 引用 ----
 export const canvas = document.getElementById('chartCanvas');

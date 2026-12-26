@@ -6,9 +6,9 @@ import {
   canvas, ctx, wrap, tooltip, PAD,
   dates, opens, highs, lows, prices, basePrice, totalLen,
   state, events, eventsByDate,
-} from './store.js?v=20261128d';
-import { idxToX, priceToY, xToIdx } from './geometry.js?v=20261128d';
-import { showModal } from './modal.js?v=20261128d';
+} from './store.js?v=20261226a';
+import { idxToX, priceToY, xToIdx } from './geometry.js?v=20261226a';
+import { showModal } from './modal.js?v=20261226a';
 
 // 填充顶部行情数据带
 export function fillQuoteStrip() {

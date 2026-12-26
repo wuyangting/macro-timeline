@@ -2,7 +2,7 @@
    Rules — 交易规律卡片（结论先行 + 证据后置）
    渲染规律卡片，点击整卡展开/收起证据事件
    ============================================ */
-import { EVENTS, RULES } from '../data/events.js?v=20261128d';
+import { EVENTS, RULES } from '../data/events.js?v=20261226a';
 
 export function renderRules() {
   const box = document.getElementById('rulesBox');
