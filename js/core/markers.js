@@ -3,17 +3,19 @@
    在 Canvas 上层（eventBar 绝对定位层）绘制事件按钮与竖线，
    处理同一天多事件的防重叠偏移。
    ============================================ */
-import { eventBar, PAD, prices, totalLen, state } from './store.js';
-import { idxToX, priceToY, dateToIdx } from './geometry.js';
-import { EVENTS } from '../data/events.js';
-import { showModal } from './modal.js';
+import { eventBar, PAD, prices, totalLen, state, events } from './store.js?v=20261128d';
+import { idxToX, priceToY, dateToIdx } from './geometry.js?v=20261128d';
+import { showModal } from './modal.js?v=20261128d';
 
-// 放置当前可视区间内的事件标注
+// 放置当前可视区间内的事件标注（受 state.chartFilter 类型过滤）
 export function placeEventMarkers() {
   eventBar.innerHTML = '';
   const placed = [];
+  const f = state.chartFilter; // null=全部，或 6 种类型之一
 
-  EVENTS.forEach((ev, i) => {
+  events.forEach((ev, i) => {
+    if (f && ev[2] !== f) return;
+
     const idx = dateToIdx(ev[1]);
     if (idx < 0 || idx < state.viewStart || idx > state.viewEnd) return;
     const x = idxToX(idx);

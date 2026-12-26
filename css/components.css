@@ -24,8 +24,9 @@
 
 /* ---- 统计卡 ---- */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:24px 0}
-.stat{background:transparent;border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;transition:border-color .15s}
+.stat{background:transparent;border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;transition:border-color .15s;cursor:pointer}
 .stat:hover{border-color:var(--accent)}
+.stat.active{border-color:var(--accent);background:rgba(201,168,76,.06)}
 .stat .n{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;font-family:var(--mono);color:var(--txt)}
 .stat .l{
   font-size:10px;color:var(--muted);margin-top:6px;
@@ -189,7 +190,10 @@ tbody tr.highlight{background:rgba(201,168,76,.08)}
 .rule-toggle .arrow{transition:transform .25s cubic-bezier(.25,.8,.35,1);display:inline-block;font-size:12px}
 .rule.open .rule-toggle .arrow{transform:rotate(90deg)}
 .rule-ev{max-height:0;opacity:0;overflow:hidden;transition:max-height .35s cubic-bezier(.25,.8,.35,1),opacity .3s,margin .3s}
-.rule.open .rule-ev{max-height:600px;opacity:1;margin-top:14px}
+/* 展开高度由 JS 按前3条证据实际高度设定（rules.js），超出部分容器内部滚动 */
+.rule.open .rule-ev{opacity:1;margin-top:14px;overflow-y:auto;overscroll-behavior:contain}
+.rule-ev::-webkit-scrollbar{width:4px}
+.rule-ev::-webkit-scrollbar-thumb{background:var(--border,#332f29);border-radius:2px}
 .rule-ev-item{
   display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:4px;
   background:var(--bg2);border-left:2px solid var(--accent);margin-bottom:6px;font-size:12px;
@@ -205,3 +209,7 @@ tbody tr.highlight{background:rgba(201,168,76,.08)}
 .rule-ev-item .re-desc{flex:1;color:var(--muted);line-height:1.5}
 .rule-ev-item .re-chg{font-family:var(--mono);font-weight:600;white-space:nowrap;font-size:12px}
 .rule-ev-item .re-chg.up{color:var(--up)} .rule-ev-item .re-chg.down{color:var(--down)}
+/* Modal 信源行 */
+.ev-src{margin-top:14px;padding-top:10px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
+.ev-src a{color:var(--accent2);text-decoration:none;border-bottom:1px dotted var(--accent2)}
+.ev-src a:hover{opacity:.8}

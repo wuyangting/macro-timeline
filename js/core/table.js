@@ -1,9 +1,9 @@
 /* ============================================
    Table — 事件明细表 / 统计卡 / 筛选搜索
    ============================================ */
-import { EVENTS } from '../data/events.js';
-import { state } from './store.js';
-import { showModal } from './modal.js';
+import { events, state } from './store.js?v=20261128d';
+import { showModal } from './modal.js?v=20261128d';
+import { placeEventMarkers } from './markers.js?v=20261128d';
 
 // 涨跌徽章 HTML
 function pctHtml(arr) {
@@ -11,22 +11,35 @@ function pctHtml(arr) {
   return arr.map(p => `<span class="pct ${p.c}">${p.t}</span>`).join(' ');
 }
 
-// 渲染事件类型统计卡
+// 渲染事件类型统计卡（可点击：过滤图表上方的事件标注；点"总事件数"或再次点击=全量）
 export function renderStats() {
   const cnt = { fomc: 0, cpi: 0, nfp: 0, gdp: 0, earn: 0, special: 0 };
-  EVENTS.forEach(r => cnt[r[2]]++);
+  events.forEach(r => cnt[r[2]]++);
+  const f = state.chartFilter; // null 或 6 种类型之一（gdp/earn/special 独立成卡）
+  const act = k => (f === k ? ' active' : '');
   document.getElementById('stats').innerHTML = `
-    <div class="stat"><div class="n" style="color:var(--txt)">${EVENTS.length}</div><div class="l">总事件数</div></div>
-    <div class="stat"><div class="n" style="color:#c084fc">${cnt.fomc}</div><div class="l">FOMC决议</div></div>
-    <div class="stat"><div class="n" style="color:#fca5a5">${cnt.cpi}</div><div class="l">CPI数据</div></div>
-    <div class="stat"><div class="n" style="color:#fcd34d">${cnt.nfp}</div><div class="l">非农NFP</div></div>
-    <div class="stat"><div class="n" style="color:#6ee7b7">${cnt.gdp + cnt.earn + cnt.special}</div><div class="l">GDP/财报/特殊</div></div>
+    <div class="stat${act('')}" data-f=""><div class="n" style="color:var(--txt)">${events.length}</div><div class="l">总事件数</div></div>
+    <div class="stat${act('fomc')}" data-f="fomc"><div class="n" style="color:#c084fc">${cnt.fomc}</div><div class="l">FOMC决议</div></div>
+    <div class="stat${act('cpi')}" data-f="cpi"><div class="n" style="color:#fca5a5">${cnt.cpi}</div><div class="l">CPI数据</div></div>
+    <div class="stat${act('nfp')}" data-f="nfp"><div class="n" style="color:#fcd34d">${cnt.nfp}</div><div class="l">非农NFP</div></div>
+    <div class="stat${act('gdp')}" data-f="gdp"><div class="n" style="color:#6ee7b7">${cnt.gdp}</div><div class="l">GDP数据</div></div>
+    <div class="stat${act('earn')}" data-f="earn"><div class="n" style="color:#b3d6ea">${cnt.earn}</div><div class="l">财报季</div></div>
+    <div class="stat${act('special')}" data-f="special"><div class="n" style="color:#d5b1e8">${cnt.special}</div><div class="l">特殊事件</div></div>
   `;
+  document.querySelectorAll('#stats .stat').forEach(card => {
+    card.onclick = () => {
+      const k = card.dataset.f || null;   // "总事件数"卡片 → null（全量）
+      // 点总事件数 或 再次点击已激活的类型卡 → 回到全量
+      state.chartFilter = (k === null || state.chartFilter === k) ? null : k;
+      renderStats();
+      placeEventMarkers();
+    };
+  });
 }
 
 // 渲染事件明细表（支持类型筛选 + 关键词搜索）
 export function renderTable() {
-  let rows = EVENTS.filter(r => {
+  let rows = events.filter(r => {
     if (state.curFilter !== 'all' && r[2] !== state.curFilter) return false;
     if (state.curSearch) {
       const s = state.curSearch.toLowerCase();
@@ -42,7 +55,7 @@ export function renderTable() {
     return `<tr>
       <td class="idx">${r[0]}</td>
       <td class="date">${r[1]}</td>
-      <td><span class="tag ${r[2]}" onclick="window.__showModal(${EVENTS.indexOf(r)})">${r[3]}</span></td>
+      <td><span class="tag ${r[2]}" onclick="window.__showModal(${events.indexOf(r)})">${r[3]}</span></td>
       <td class="data-cell">${r[4]}</td>
       <td class="logic">${r[5]}<br><span style="display:block;margin-top:4px">${pctHtml(r[6])}</span></td>
     </tr>`;

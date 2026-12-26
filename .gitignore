@@ -6,6 +6,9 @@
 *.pem
 *.key
 
+# Node 依赖（绝不提交！）
+node_modules/
+
 # 本地服务器日志/临时文件
 *.log
 test-*.mjs
@@ -14,3 +17,6 @@ extract-*.py
 # 编辑器
 .idea/
 .vscode/
+
+# AI 编码工具在本机生成的技能快照（工具产物，内容易过期，不随仓库分发）
+.codebuddy/

@@ -2,7 +2,7 @@
    Rules — 交易规律卡片（结论先行 + 证据后置）
    渲染规律卡片，点击整卡展开/收起证据事件
    ============================================ */
-import { EVENTS, RULES } from '../data/events.js';
+import { EVENTS, RULES } from '../data/events.js?v=20261128d';
 
 export function renderRules() {
   const box = document.getElementById('rulesBox');
@@ -39,8 +39,26 @@ export function renderRules() {
       }).join('')}</div>
     </div>
   `).join('');
-  // 点击整卡展开/收起
+  // 点击整卡展开/收起；展开高度=前3条证据实际高度，更多证据在容器内滚动
   box.querySelectorAll('.rule').forEach(card => {
-    card.addEventListener('click', () => card.classList.toggle('open'));
+    card.addEventListener('click', () => {
+      const ev = card.querySelector('.rule-ev');
+      const isOpen = card.classList.toggle('open');
+      if (isOpen) {
+        const items = ev.querySelectorAll('.rule-ev-item');
+        if (items.length > 3) {
+          // 第3条底边相对容器顶部 + 条目间距6px，即"露出3条"的容器高
+          const evTop = ev.getBoundingClientRect().top;
+          const third = items[2].getBoundingClientRect();
+          ev.style.maxHeight = Math.round(third.bottom - evTop + 6) + 'px';
+        } else {
+          ev.style.maxHeight = ev.scrollHeight + 'px';
+        }
+      } else {
+        // 先锁定当前高度让过渡起点正确，下一帧归零触发收起动画
+        ev.style.maxHeight = ev.scrollHeight + 'px';
+        requestAnimationFrame(() => { ev.style.maxHeight = ''; });
+      }
+    });
   });
 }

@@ -5,9 +5,10 @@
 import {
   canvas, ctx, wrap, tooltip, PAD,
   dates, opens, highs, lows, prices, basePrice, totalLen,
-  state,
-} from './store.js';
-import { idxToX, priceToY, xToIdx } from './geometry.js';
+  state, events, eventsByDate,
+} from './store.js?v=20261128d';
+import { idxToX, priceToY, xToIdx } from './geometry.js?v=20261128d';
+import { showModal } from './modal.js?v=20261128d';
 
 // 填充顶部行情数据带
 export function fillQuoteStrip() {
@@ -178,9 +179,10 @@ export function draw() {
   if (state.crosshairIdx >= 0 && state.crosshairIdx >= state.viewStart && state.crosshairIdx <= state.viewEnd) {
     const cx = idxToX(state.crosshairIdx);
     const cy = priceToY(prices[state.crosshairIdx]); // close price for crosshair
-    // vertical line
-    ctx.strokeStyle = 'rgba(180,170,155,.3)';
-    ctx.lineWidth = 1;
+    const hasEv = !!(eventsByDate.get(dates[state.crosshairIdx]) || []).length;
+    // vertical line（有事件的 K 线 → 金色虚线，提示可点击弹出事件详情）
+    ctx.strokeStyle = hasEv ? 'rgba(232,207,111,.85)' : 'rgba(180,170,155,.3)';
+    ctx.lineWidth = hasEv ? 1.5 : 1;
     ctx.setLineDash([3, 3]);
     ctx.beginPath(); ctx.moveTo(cx, PAD.t); ctx.lineTo(cx, state.H - PAD.b); ctx.stroke();
     // horizontal line
@@ -222,5 +224,19 @@ export function showHoverTooltip(mx, idx, ty) {
   tooltip.style.display = 'block';
   tooltip.style.left = Math.min(mx + 12, state.W - 160) + 'px';
   tooltip.style.top = (ty - 10) + 'px';
-  tooltip.innerHTML = `<div class="tt-date">${dates[idx]}</div><div class="tt-price">O $${o.toFixed(2)}  H $${h.toFixed(2)}  L $${l.toFixed(2)}  C $${c.toFixed(2)}</div><div style="color:${dcClass};font-size:12px;margin-top:3px">收盘日涨跌: ${(dayChg >= 0 ? '+' : '') + dayChg.toFixed(2)}%</div><div style="color:${hcClass};font-size:12px">最高vs开盘: ${(highChg >= 0 ? '+' : '') + highChg.toFixed(2)}%</div><div style="color:${lcClass};font-size:12px">最低vs开盘: ${(lowChg >= 0 ? '+' : '') + lowChg.toFixed(2)}%</div><div style="color:${tcClass};font-size:12px;margin-top:2px;border-top:1px solid rgba(154,146,136,.15);padding-top:2px">累计涨跌: ${(totChg >= 0 ? '+' : '') + totChg.toFixed(1)}%</div>`;
+  // 当日事件标签（若有）：日期下方、OHLC 上方，点击直达事件详情
+  const evIdxs = eventsByDate.get(dates[idx]) || [];
+  const evHtml = evIdxs.length
+    ? `<div class="tip-evs">${evIdxs.map(i => `<span class="tip-ev t-${events[i][2]}" data-i="${i}">${events[i][3]}</span>`).join('')}</div>`
+    : '';
+  tooltip.innerHTML = `<div class="tt-date">${dates[idx]}</div>${evHtml}<div class="tt-price">O $${o.toFixed(2)}  H $${h.toFixed(2)}  L $${l.toFixed(2)}  C $${c.toFixed(2)}</div><div style="color:${dcClass};font-size:12px;margin-top:3px">收盘日涨跌: ${(dayChg >= 0 ? '+' : '') + dayChg.toFixed(2)}%</div><div style="color:${hcClass};font-size:12px">最高vs开盘: ${(highChg >= 0 ? '+' : '') + highChg.toFixed(2)}%</div><div style="color:${lcClass};font-size:12px">最低vs开盘: ${(lowChg >= 0 ? '+' : '') + lowChg.toFixed(2)}%</div><div style="color:${tcClass};font-size:12px;margin-top:2px;border-top:1px solid rgba(154,146,136,.15);padding-top:2px">累计涨跌: ${(totChg >= 0 ? '+' : '') + totChg.toFixed(1)}%</div>`;
+  // 事件标签点击 → 打开对应事件详情（与顶部事件按钮同效）
+  tooltip.querySelectorAll('.tip-ev').forEach(el => {
+    el.onclick = () => showModal(+el.dataset.i);
+    // 从标签移出到 tooltip 之外时隐藏浮窗（移向其他标签则保留）
+    el.addEventListener('mouseleave', (ev) => {
+      if (ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('#tooltip')) return;
+      tooltip.style.display = 'none';
+    });
+  });
 }

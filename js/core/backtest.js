@@ -2,8 +2,7 @@
    Backtest — 模拟回测引擎 + 回撤分析
    逐日复利计算 / 指标统计 / 回撤级别 / 修复强度 / 资金曲线绘制
    ============================================ */
-import { dates, prices, state } from './store.js';
-import { EVENTS } from '../data/events.js';
+import { dates, prices, state } from './store.js?v=20261128d';
 
 // 找到 >= dateStr 的第一个交易日（用于买入）
 function findStartIdx(dateStr) {
@@ -174,7 +173,10 @@ function drawBtChart(s, e, values, levels, levelSeg, ddEvents, canvasId, showDD)
 }
 
 // 逐日复利计算：遍历每天，金额按当日收益率滚动累计
+// btRunToken 代际令牌：时代切换/重新运行后，在途的旧一轮计算作废（防止旧索引 × 新数据数组 → undefined/NaN）
+let btRunToken = 0;
 export async function runBacktest() {
+  const token = ++btRunToken;
   const amt = parseFloat(document.getElementById('btAmount').value) || 0;
   const sd = document.getElementById('btStart').value;
   const ed = document.getElementById('btEnd').value;
@@ -201,10 +203,12 @@ export async function runBacktest() {
       const pct = Math.round((i - s) / (e - s) * 100);
       bar.style.width = pct + '%'; ptxt.textContent = pct + '%';
       await new Promise(r2 => setTimeout(r2, 0));
+      if (token !== btRunToken) return; // 已被新时代的重算作废
     }
   }
   bar.style.width = '100%'; ptxt.textContent = '100%';
   await new Promise(r2 => setTimeout(r2, 80));
+  if (token !== btRunToken) return; // 已被新时代的重算作废
   prog.classList.remove('show');
   // 指标（全部基于逐日复利金额）
   const finalVal = values[values.length - 1];
@@ -408,5 +412,13 @@ export function initBacktest() {
       });
     }
   });
+  runBacktest();
+}
+
+// 时代切换后重置回测：输入重设为当前时代范围并自动重算（dates/prices 为活绑定，随时代变化）
+export function resetBacktestEra() {
+  document.getElementById('btAmount').value = '10000';
+  document.getElementById('btStart').value = dates[0];
+  document.getElementById('btEnd').value = dates[dates.length - 1];
   runBacktest();
 }

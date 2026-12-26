@@ -58,6 +58,36 @@ header.hero p b{color:#d4cfc5;font-weight:500}
 .page-view{display:none}
 .page-view.active{display:block}
 
+/* ---- Tab 栏右侧：外链按钮（与 .page-tab 同风格） ---- */
+.ext-links{margin-left:8px;display:inline-flex;gap:8px;align-self:center}
+.ext-btn{
+  display:inline-block;padding:9px 24px;border-radius:8px;border:1px solid transparent;
+  color:var(--muted);font-size:13px;text-decoration:none;cursor:pointer;
+  transition:all .2s cubic-bezier(.25,.8,.35,1);font-family:var(--sans);font-weight:500;
+}
+.ext-btn:hover{
+  color:var(--txt);border-color:var(--border);transform:translateY(-1px);
+}
+
+/* ---- 时代切换（近三年 / 2020-23 历史）：与 .page-tab 区分的次级 Tab ---- */
+.era-switch{margin-left:10px;display:inline-flex;gap:0;align-self:center;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.era-btn{
+  display:inline-block;padding:9px 16px;border:none;background:transparent;
+  color:var(--muted);font-size:13px;cursor:pointer;
+  transition:all .2s cubic-bezier(.25,.8,.35,1);font-family:var(--sans);font-weight:500;
+}
+.era-btn:hover{color:var(--txt)}
+.era-btn.active{
+  background:rgba(201,168,76,.10);color:var(--accent);font-weight:600;
+}
+.era-btn + .era-btn{border-left:1px solid var(--border)}
+
+/* ---- 时代提示（非默认时代下的规律占位说明） ---- */
+.rules-hint{
+  padding:22px;border:1px dashed var(--border);border-radius:8px;
+  color:var(--muted);font-size:13px;line-height:1.8;text-align:center;
+}
+
 /* ---- 章节标题 ---- */
 .section-title{
   font-family:var(--serif);font-size:22px;font-weight:600;margin:40px 0 16px;

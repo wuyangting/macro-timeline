@@ -2,13 +2,13 @@
    Modal — 事件详情弹窗
    展示事件日期、标题、核心数据、市场逻辑与当日/后续涨跌徽章。
    ============================================ */
-import { EVENTS } from '../data/events.js';
+import { events } from './store.js?v=20261128d';
 
 const overlay = document.getElementById('modalOverlay');
 
-// 打开事件详情弹窗
+// 打开事件详情弹窗（evIdx 为当前时代事件数组的下标）
 export function showModal(evIdx) {
-  const ev = EVENTS[evIdx];
+  const ev = events[evIdx];
   if (!ev) return;
   document.getElementById('mDate').textContent = ev[1];
   document.getElementById('mTitle').textContent = ev[3];
@@ -22,6 +22,20 @@ export function showModal(evIdx) {
     b.textContent = p.t;
     pctEl.appendChild(b);
   });
+  // 信源（可选第8位：[{n:媒体名,t:标题,u:链接}]），缺失则隐藏
+  let srcEl = document.getElementById('mSrc');
+  if (!srcEl) {
+    srcEl = document.createElement('div');
+    srcEl.id = 'mSrc';
+    srcEl.className = 'ev-src';
+    document.querySelector('.modal-body').appendChild(srcEl);
+  }
+  const srcs = ev[7] || [];
+  srcEl.innerHTML = srcs.length
+    ? '来源：' + srcs.map(s => s.u
+        ? `<a href="${s.u}" target="_blank" rel="noopener">${s.n}</a>`
+        : `<span title="原始链接未存档，待补">${s.n}</span>`).join(' · ')
+    : '';
   overlay.classList.add('show');
 }
 

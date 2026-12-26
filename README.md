@@ -8,13 +8,14 @@
 
 ## 功能特性
 
-- **652 个交易日真实 QQQ OHLC**（来源 stockanalysis.com）
-- **98 条宏观事件** 叠加在 K线图上（FOMC/CPI/非农/GDP/财报/特殊）
-- **TradingView 风格交互**：拖动平移、滚轮缩放、十字线、悬停浮窗
+- **730 个交易日真实 QQQ OHLC**（来源 stockanalysis.com，覆盖至 2026-11-27）
+- **150 条宏观事件** 叠加在 K线图上（FOMC/CPI/非农/GDP/财报/特殊）
+- **TradingView 风格交互**：拖动平移、滚轮缩放、十字线、悬停浮窗（含当日事件标签，悬停/点击 K 线直达事件详情）
 - **区间裁剪**：可视化选择回测区间，自动跳转到放大视图
 - **模拟回测**：一次性买入 QQQ，逐日复利计算，支持通胀调整指标
 - **回撤分析**：5% 档位分级 + 修复强度 + 回撤→修复因果链视图
-- **六大交易规律卡片**：结论先行，证据后置，点击展开
+- **时代切换 Tab**：近三年（默认）/ 2020-23 历史一键切换，图表/事件/统计/表格/回测联动
+- **六大交易规律卡片**：结论先行，证据后置，点击展开（基于近三年时代）
 - **编辑风格设计**：暖黑底 + 衬线字体大标题 + 极细线条分隔
 
 ## 项目结构
@@ -26,6 +27,12 @@ macro-timeline/
 ├── README.md
 ├── LICENSE
 │
+├── docs/                   # 规划与维护文档（对任何 AI 模型 / 工具友好）
+│   ├── PROJECT_OVERVIEW.md #   项目总览（跨模型交接文档，快速上手）
+│   ├── PROJECT_CHARTER.md  #   项目宪章（演进历史 + 版本记录 + 踩坑总结）
+│   ├── FEATURE_BLUEPRINT.md#   功能蓝图（竞品对标挖掘 + P0/P1/P2 规划）
+│   └── prompt-for-other-model.md # 早期单文件版本的生成提示词（历史参考）
+│
 ├── css/                    # CSS 分层（按职责拆 7 个文件）
 │   ├── tokens.css          # ① 设计令牌（CSS 变量：颜色/字体/间距）
 │   ├── base.css            # ② 基础（reset、body、容器、页脚）
@@ -36,10 +43,11 @@ macro-timeline/
 │   └── responsive.css      # ⑦ 响应式 + 页面加载动效
 │
 └── js/
-    ├── main.js             # 入口：组装模块 + 初始化
+    ├── main.js             # 入口：组装模块 + 初始化 + 时代切换
     ├── data/               # 数据层（只读常量）
-    │   ├── qqq-data.js     #   QQQ OHLC 数据（652 条）
-    │   └── events.js       #   宏观事件(98) + 交易规律(6)
+    │   ├── qqq-data.js     #   QQQ OHLC 数据（730 条，默认时代）
+    │   ├── events.js       #   宏观事件(150) + 交易规律(6)
+    │   └── era-2020.js     #   时代数据集 2021-11~2023（525 根K线 + 121 事件全量）
     └── core/               # 业务模块（关注点分离）
         ├── store.js        #   全局状态管理（DOM 引用 + 数据派生 + 可变状态）
         ├── geometry.js     #   坐标映射纯函数（idx↔pixel, date→idx）
@@ -51,6 +59,16 @@ macro-timeline/
         ├── backtest.js     #   回测引擎（复利计算 + 回撤分析 + 资金曲线）
         └── rules.js        #   交易规律卡片
 ```
+
+## 文档
+
+| 文档 | 用途 |
+|---|---|
+| [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) | 项目总览——供任何 AI 模型/工具接手时快速理解全貌 |
+| [docs/PROJECT_CHARTER.md](docs/PROJECT_CHARTER.md) | 项目宪章——完整演进历史、版本记录、数据来源与踩坑总结 |
+| [docs/FEATURE_BLUEPRINT.md](docs/FEATURE_BLUEPRINT.md) | 功能蓝图——竞品对标挖掘出的待办功能与优先级路线 |
+| [docs/prompt-for-other-model.md](docs/prompt-for-other-model.md) | 早期单文件版本生成提示词（历史参考，当前为模块化架构） |
+| [docs/DATA_UPDATE_GUIDE.md](docs/DATA_UPDATE_GUIDE.md) | 数据更新手册——"更新最新数据"的完整 SOP：行情抓取脚本、事件调研规范、计数同步清单与验证步骤 |
 
 ## 模块依赖图（无循环）
 

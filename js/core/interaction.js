@@ -2,11 +2,11 @@
    Interaction — 图表交互层
    拖动平移、滚轮缩放、触摸支持、区间选区状态机、十字线、工具栏按钮
    ============================================ */
-import { canvas, tooltip, PAD, totalLen, state } from './store.js';
-import { xToIdx } from './geometry.js';
-import { draw, showHoverTooltip } from './chart.js';
-import { placeEventMarkers } from './markers.js';
-import { closeModal } from './modal.js';
+import { canvas, tooltip, PAD, dates, totalLen, state, eventsByDate } from './store.js?v=20261128d';
+import { xToIdx } from './geometry.js?v=20261128d';
+import { draw, showHoverTooltip } from './chart.js?v=20261128d';
+import { placeEventMarkers } from './markers.js?v=20261128d';
+import { closeModal, showModal } from './modal.js?v=20261128d';
 
 // ===================== 区间选区状态机 =====================
 //   selMode=true  → 正在画选区（拖动时更新selB）
@@ -109,18 +109,24 @@ canvas.addEventListener('mousemove', (e) => {
     if (mx < PAD.l || mx > state.W - PAD.r) {
       if (state.crosshairIdx >= 0) { state.crosshairIdx = -1; draw(); }
       tooltip.style.display = 'none';
+      canvas.style.cursor = 'crosshair';
       return;
     }
     const idx = xToIdx(mx);
     if (idx >= 0 && idx < totalLen) {
       if (state.crosshairIdx !== idx) { state.crosshairIdx = idx; draw(); }
+      // 有事件的 K 线 → pointer 光标（配合金色虚线提示可点击）
+      canvas.style.cursor = (eventsByDate.get(dates[idx]) || []).length ? 'pointer' : 'crosshair';
       showHoverTooltip(mx, idx, e.clientY - rect.top);
     }
   }
 });
 
-canvas.addEventListener('mouseleave', () => {
+canvas.addEventListener('mouseleave', (e) => {
+  // 光标移入 tooltip 内的可点击事件标签时不隐藏——否则标签在移入瞬间就被藏掉，永远点不到
+  if (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('#tooltip')) return;
   tooltip.style.display = 'none';
+  canvas.style.cursor = 'crosshair';
   if (state.crosshairIdx >= 0) { state.crosshairIdx = -1; draw(); }
 });
 
@@ -172,6 +178,18 @@ canvas.addEventListener('touchmove', (e) => {
 }, { passive: false });
 
 // ===================== 工具栏按钮 =====================
+// 点击 K 线（非拖动、非选区模式）→ 当日有事件时打开事件详情（与顶部事件按钮同效）
+canvas.addEventListener('click', (e) => {
+  if (state.selMode) return;
+  const rect = canvas.getBoundingClientRect();
+  if (Math.abs(e.clientX - state.dragStartX) > 5) return; // 拖动平移不算点击
+  const mx = e.clientX - rect.left;
+  const idx = xToIdx(mx);
+  if (idx < 0 || idx >= totalLen) return;
+  const idxs = eventsByDate.get(dates[idx]);
+  if (idxs && idxs.length) showModal(idxs[0]);
+});
+
 document.getElementById('btnSel').onclick = selToggle;
 document.getElementById('btnZoomIn').onclick = () => {
   const span = state.viewEnd - state.viewStart;
